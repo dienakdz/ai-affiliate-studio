@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Build artifacts
+dist/
+build/
+.next/
+
+# Local research clones
+research/_repos/
+
+# Private media and generated assets
+workspace/
+output/
+references/media/
+
+# Logs and cache
+*.log
+.cache/
+tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
