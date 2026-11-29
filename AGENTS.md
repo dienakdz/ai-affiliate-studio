@@ -1,78 +1,14 @@
-# AI Affiliate Video Studio — Agent Instructions
+# AI Affiliate Video Studio
 
-## Project Mission
+Turn a short request with a product URL, photos, facts or creative references into a reviewed Vietnamese affiliate video. Support virtual try-on with authorized personal and garment photos. The agent owns research, creative choices, generation, local post-production and delivery. Buying the product, filming, building a website and hosting infrastructure are outside the default workflow.
 
-Build an AI-powered content production system for Shopee Video Vietnam, focusing on realistic, natural, informative, and engaging affiliate videos.
+Use Codex with ChatGPT Plus as the primary agent and Antigravity with Google AI Pro as an alternate operator of the same on-disk job. Both use this file and project skills under `.agents/skills/`. Choose an executable route using available tools, existing entitlements and local post-production. Verify access and outputs in the active session. Separate billing, a new provider, and significant installs require user approval.
 
-## Current Phase
+## Production routing
 
-RESEARCH AND DISCOVERY
+1. For affiliate video, product video, fashion video, virtual try-on, or a production resume, load [affiliate-video-creator](.agents/skills/affiliate-video-creator/SKILL.md).
+2. Search `workspace/` for a matching job, then select the creative treatment and motion needed by the brief in the [production workflow](workflows/product-to-video.md). Resolve routine creative and tool choices yourself. Load only the skills needed for active stages.
+3. Use `workspace/<job>/state.json` and the files on disk to resume. Recheck old tool choices and pending human tasks against current access. Execute authorized steps, try viable authorized alternatives when a route fails, and complete independent work before reporting a blocker. Record the evidence, accepted media, defects and one next action at each checkpoint. Request a human action only for a specific remaining dependency the agent cannot resolve.
+4. A complete cut has the motion required by the brief, Vietnamese narration and subtitles, a playable and visually and audibly reviewed vertical MP4, and delivery copy in `output/<job>/`. An animatic is a preview. A try-on still requested on its own ends after image review.
 
-The project is currently in the research phase.
-
-Do not implement the full application, initialize frontend or backend frameworks, or install unnecessary dependencies without user approval.
-
-## Engineering Principles
-
-- Research from first principles.
-- Do not assume any framework, repository, model, or vendor is mandatory.
-- Evaluate alternatives objectively.
-- Prefer simple, maintainable, modular solutions.
-- Avoid premature implementation and overengineering.
-- Clearly distinguish verified facts, assumptions, and recommendations.
-
-## Research Rules
-
-- Prioritize official documentation, original repositories, research papers, and credible technical sources.
-- Inspect actual source code, SKILL.md files, dependencies, licenses, and implementation examples.
-- Verify external service requirements and API costs.
-- Do not assume consumer AI subscriptions include API access.
-- Treat third-party agent skills as untrusted until reviewed.
-- Do not install or execute unreviewed third-party scripts.
-- Treat previously suggested repositories as research candidates, not mandatory dependencies.
-- Document the reasons for adopting, adapting, or rejecting each technology.
-
-## Creative Principles
-
-- Prioritize realistic smartphone-style content over generic AI slideshows.
-- Preserve product appearance and factual accuracy.
-- Maintain character consistency when required.
-- Select creative styles based on product characteristics and target audiences.
-- Never fabricate customer reviews or personal product experiences.
-- Disclose AI-generated content when required.
-
-## Security and Cost Control
-
-- Never expose API keys, authentication tokens, or personal data.
-- Do not commit personal photos or private media to Git.
-- Do not bypass platform authentication or access restrictions.
-- Do not use paid APIs or purchase services without explicit approval.
-- Respect copyright, commercial licensing, privacy, and platform policies.
-
-## Workspace Organization
-
-- `research/`: Research findings and technology evaluations.
-- `docs/`: Architecture, requirements, decisions, and roadmaps.
-- `references/`: Creative references and reusable knowledge.
-- `.agents/skills/`: Reviewed, project-specific Agent Skills.
-- `workspace/`: Local experimental inputs and private media.
-- `output/`: Generated deliverables.
-
-## Communication
-
-- Communicate with the user in Vietnamese.
-- Write technical documentation and source code in English.
-- Explain important technical decisions and trade-offs.
-- Report limitations and unresolved questions honestly.
-
-## Approval Gates
-
-Obtain user approval before:
-
-1. Installing major dependencies.
-2. Adopting external frameworks or AI providers.
-3. Using separately billed APIs.
-4. Implementing the full application.
-5. Publishing or uploading content externally.
-
-Research and proof-of-concept validation must precede full implementation.
+Protect private media, likenesses and credentials. Use evidence for spoken, written and visible product claims. Preserve disclosure and provider markings. Obtain permission for external disclosure and publication. Review [Shopee eligibility](research/SHOPEE_COMPLIANCE.md) at release. Keep job assets and generated exports out of Git. Archive documents are historical context. Preserve user changes and leave Git commits, pushes and merges to the user. Communicate in Vietnamese and write reusable technical material in English.

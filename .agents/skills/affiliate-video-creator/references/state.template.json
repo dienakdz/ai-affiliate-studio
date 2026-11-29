@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "job_id": "new-job",
+  "intent": "internal_prototype",
+  "mode": null,
+  "production_mode": null,
+  "requires_ai_motion": true,
+  "inputs": {
+    "url": "",
+    "description": "",
+    "product_images": [],
+    "personal_images": [],
+    "reference_video": null,
+    "preferences": {},
+    "permissions": []
+  },
+  "product": {
+    "name": "",
+    "url": "",
+    "variant": "",
+    "sources": [],
+    "claims": [],
+    "excluded": [],
+    "visual_anchors": []
+  },
+  "concept": {
+    "hook": "",
+    "audience": "",
+    "angle": "",
+    "treatment": "",
+    "cta": ""
+  },
+  "scenes": [],
+  "audio": {
+    "path": "narration.wav",
+    "source": null,
+    "cues": {}
+  },
+  "stages": {
+    "intake": "pending",
+    "research": "pending",
+    "creative": "pending",
+    "storyboard": "pending",
+    "keyframes": "pending",
+    "motion": "pending",
+    "scene_review": "pending",
+    "narration": "pending",
+    "edit": "pending",
+    "review": "pending",
+    "delivery": "pending"
+  },
+  "blockers": [],
+  "issues": [],
+  "manual_actions": [],
+  "exports": {},
+  "delivery": {},
+  "next_action": "Record original inputs and identify the exact variant."
+}

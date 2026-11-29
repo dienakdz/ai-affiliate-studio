@@ -1,38 +1,7 @@
 # AI Affiliate Video Studio
 
-## Overview
+Open this repository in Codex or Antigravity and say `Tạo video affiliate tiếng Việt cho sản phẩm này: [URL]`. Product photos, facts or creative references also work. The agent handles the edit and returns a playable vertical MP4 with Vietnamese voice and captions in `output/<job>/`.
 
-An AI-powered affiliate content production system targeting Shopee Video Vietnam.
+The [production workflow](workflows/product-to-video.md) starts with local editing and the smallest set of skills needed for the requested video. It supports direct use of approved images and clips. Say `Tiếp tục job jack-lane-essence` to reopen the current pilot using `workspace/jack-lane-essence/state.json`.
 
-## Project Goals
-
-- Product research from URLs and uploaded images.
-- Customer review analysis.
-- Creative research and reference video analysis.
-- Automated script and storyboard generation.
-- Realistic AI product videos.
-- Virtual try-on using personal photos.
-- Automated video editing and quality assurance.
-- Platform compliance validation.
-
-## Current Status
-
-Research and Discovery.
-
-No frameworks, AI providers, or rendering engines have been selected yet.
-
-See the [Phase 1 research findings](research/RESEARCH.md) and [proof-of-concept roadmap](docs/ROADMAP.md).
-
-## Available Resources
-
-- ChatGPT Plus and Codex.
-- Google AI Pro and Antigravity.
-- Consumer AI image and video generation tools.
-
-## Development Strategy
-
-Research → Technology Evaluation → Agent Skills → Proof of Concept → Application Development.
-
-## Agent Instructions
-
-See `AGENTS.md`.
+See [local commands](.agents/skills/affiliate-video-creator/references/state.md) for rendering and [skill sources](docs/INTEGRATION.md) for adapted open-source methods.

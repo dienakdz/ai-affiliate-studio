@@ -1,6 +1,6 @@
 # Video Quality and Acceptance Rubric
 
-Use for each shot and final edit. **Recommendation.** Treat the score and time criteria as proof-of-concept thresholds. Platform criteria are linked separately in the [Shopee compliance document](../research/SHOPEE_COMPLIANCE.md).
+Use for each shot and final edit. **Recommendation.** Treat the score and time criteria as proof-of-concept thresholds. Platform criteria are linked separately in the [Shopee compliance document](../../research/SHOPEE_COMPLIANCE.md).
 
 ## Hard gates
 
