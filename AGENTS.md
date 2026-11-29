@@ -1,18 +1,14 @@
-# AI Affiliate Video Studio — Agent Instructions
+# AI Affiliate Video Studio
 
-## Mission
+Turn a product URL, images, or facts into a Vietnamese affiliate video through evidence, creative strategy, script and storyboard, reference images, AI motion, editing, and review. Support virtual try-on with authorized personal and garment photos. Real footage is optional for internal production.
 
-Turn a product URL, product images, or product information into a Vietnamese affiliate video using an agent. The core path is product research → concept → script and storyboard → AI images and video scenes → editing and review → vertical MP4. Existing footage can supplement a cut when supplied.
+Codex with ChatGPT Plus is the primary agent. Antigravity with Google AI Pro can independently continue the same local jobs. Both use this file and project skills under `.agents/skills/`. Keep the studio filesystem-based. Prefer available native capabilities, supported integrations, existing subscriptions, and local post-production. Confirm actual access and outputs. Separate billing, a new provider, and significant installs require user approval.
 
-## Current Phase
+## Production routing
 
-Agent-first prototype for internal use. Codex is the primary agent. Antigravity can resume and run the same workflow independently. Start at [.agents/skills/affiliate-video-creator/SKILL.md](.agents/skills/affiliate-video-creator/SKILL.md). Store the job and next steps in `workspace/<job>/state.json`.
+1. For affiliate video, product video, fashion video, virtual try-on, or a production resume, load [affiliate-video-creator](.agents/skills/affiliate-video-creator/SKILL.md).
+2. Select a mode in the [production workflow](workflows/product-to-video.md) and load only the specialists for the active stages. Search `workspace/` for the matching job before initializing one.
+3. Execute the next work from `workspace/<job>/state.json`, check the artifacts on disk, and persist decisions, accepted media, defects, and one next action at each checkpoint. Finish independent stages before returning a specific blocker or handoff. Resolve routine creative choices with sensible defaults.
+4. A complete cut has approved motion of the required kind, Vietnamese audio and subtitles, a playable and reviewed vertical MP4, and delivery copy in `output/<job>/`. An animatic is a preview. A try-on still requested on its own ends after image review.
 
-## Working Rules
-
-- Use local files and supported tools in the current agent or existing subscriptions. Verify actual access, limits and file outputs. Treat separately billed APIs, significant installations and additional providers as approval decisions.
-- Use the smallest working set of skills and local tools. Keep the prototype filesystem-based. Defer application frameworks, services, credentials, deployment and orchestration infrastructure until a measured requirement justifies them.
-- Review third-party skill instructions and code before execution. Adapt useful creative methods under their licenses. Keep research findings in `research/`, reusable playbooks and tools in the repo, private files in `workspace/` and exports in `output/`.
-- Favor natural smartphone-style scenes and an early visual hook. Preserve the exact product variant, identify uncertainty, and ground spoken, written and visible claims. Never invent reviews, personal experience or real-world results.
-- Verify license, consent and intended use of inputs and outputs. Keep real likenesses and private media local by default. Preserve required labels and watermarks. Follow authorization and access restrictions. Publication and external disclosure require approval. Review Shopee eligibility before any release.
-- Communicate with the user in Vietnamese. Write technical documentation and code in English. Ask only for missing input or decisions that block execution. Do not push or merge Git changes automatically.
+Protect private media, likenesses and credentials. Use evidence for spoken, written and visible product claims. Preserve disclosure and provider markings. Obtain permission for external disclosure and publication. Review [Shopee eligibility](research/SHOPEE_COMPLIANCE.md) at release. Keep job assets and generated exports out of Git. Archive documents are historical context. Preserve user changes and leave Git commits, pushes and merges to the user. Communicate in Vietnamese and write reusable technical material in English.

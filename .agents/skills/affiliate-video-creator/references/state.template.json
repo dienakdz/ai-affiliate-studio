@@ -1,73 +1,57 @@
 {
   "schema_version": 1,
-  "job_id": "example-item",
+  "job_id": "new-job",
   "intent": "internal_prototype",
+  "mode": null,
+  "requires_ai_motion": true,
+  "inputs": {
+    "url": "",
+    "description": "",
+    "product_images": [],
+    "personal_images": [],
+    "reference_video": null,
+    "preferences": {},
+    "permissions": []
+  },
   "product": {
-    "name": "Example product",
+    "name": "",
     "url": "",
     "variant": "",
     "sources": [],
-    "claims": []
+    "claims": [],
+    "excluded": [],
+    "visual_anchors": []
   },
   "concept": {
     "hook": "",
     "audience": "",
-    "treatment": ""
+    "angle": "",
+    "treatment": "",
+    "cta": ""
   },
-  "scenes": [
-    {
-      "id": "s01",
-      "seconds": 6,
-      "title": "Product introduction",
-      "line": "Bạn muốn xem mẫu này phối thế nào?",
-      "captions": ["Bạn muốn xem mẫu này phối thế nào?"],
-      "claim_ids": [],
-      "image_prompt": "",
-      "keyframe": "frames/s01.png",
-      "motion_prompt": "",
-      "clip": "shots/s01.mp4",
-      "motion_source": null,
-      "trim_in": 0
-    },
-    {
-      "id": "s02",
-      "seconds": 6,
-      "title": "Visible detail",
-      "line": "Nhìn gần chi tiết của mẫu này.",
-      "captions": ["Nhìn gần chi tiết của mẫu này."],
-      "claim_ids": [],
-      "image_prompt": "",
-      "keyframe": "frames/s02.png",
-      "motion_prompt": "",
-      "clip": "shots/s02.mp4",
-      "motion_source": null,
-      "trim_in": 0
-    },
-    {
-      "id": "s03",
-      "seconds": 6,
-      "title": "Useful close",
-      "line": "Bấm vào sản phẩm để xem đúng mẫu nhé.",
-      "captions": ["Bấm vào sản phẩm để xem đúng mẫu nhé."],
-      "claim_ids": [],
-      "image_prompt": "",
-      "keyframe": "frames/s03.png",
-      "motion_prompt": "",
-      "clip": "shots/s03.mp4",
-      "motion_source": null,
-      "trim_in": 0
-    }
-  ],
-  "audio": {"path": "narration.wav", "source": null},
+  "scenes": [],
+  "audio": {
+    "path": "narration.wav",
+    "source": null,
+    "cues": {}
+  },
   "stages": {
+    "intake": "pending",
     "research": "pending",
     "creative": "pending",
+    "storyboard": "pending",
     "keyframes": "pending",
-    "narration": "pending",
     "motion": "pending",
+    "scene_review": "pending",
+    "narration": "pending",
     "edit": "pending",
-    "review": "pending"
+    "review": "pending",
+    "delivery": "pending"
   },
+  "blockers": [],
   "issues": [],
-  "manual_actions": []
+  "manual_actions": [],
+  "exports": {},
+  "delivery": {},
+  "next_action": "Record original inputs and identify the exact variant."
 }

@@ -7,11 +7,13 @@ import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / ".agents/skills/affiliate-video-creator/references/state.template.json"
 WIDTH, HEIGHT, FPS = 720, 1280, 24
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 
@@ -20,10 +22,34 @@ def load_state(path):
     state = json.loads(path.read_text(encoding="utf-8-sig"))
     if state["schema_version"] != 1 or not ID.fullmatch(state["job_id"]):
         raise ValueError("Expected schema version 1 and a lowercase job ID.")
+    return state
+
+
+def init_job(job_id, url):
+    if not ID.fullmatch(job_id):
+        raise ValueError("Use a lowercase job ID with letters, digits and hyphens.")
+    workspace = ROOT / "workspace"
+    job = workspace / job_id
+    if job.resolve() != job:
+        raise ValueError("The job must be a local directory inside workspace.")
+    job.mkdir(parents=True, exist_ok=True)
+    path = job / "state.json"
+    state = load_state(TEMPLATE)
+    state["job_id"] = job_id
+    if url:
+        state["inputs"]["url"] = url
+        state["product"]["url"] = url
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(state, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print(path)
+
+
+def check_timeline(state):
     scenes = state["scenes"]
     ids = [scene["id"] for scene in scenes]
-    if len(ids) < 2 or len(set(ids)) != len(ids) or any(not ID.fullmatch(i) for i in ids):
-        raise ValueError("Provide at least two scenes with unique scene IDs.")
+    if not ids or len(set(ids)) != len(ids) or any(not ID.fullmatch(i) for i in ids):
+        raise ValueError("Provide one or more scenes with unique scene IDs.")
     for scene in scenes:
         seconds = scene["seconds"]
         trim = scene.get("trim_in", 0)
@@ -31,9 +57,6 @@ def load_state(path):
             raise ValueError(f"{scene['id']}: duration must be a positive multiple of 1/{FPS}s.")
         if not math.isfinite(trim) or trim < 0:
             raise ValueError(f"{scene['id']}: trim_in must be zero or positive.")
-    if not 15 <= sum(scene["seconds"] for scene in scenes) <= 30:
-        raise ValueError("Storyboard duration must be between 15 and 30 seconds.")
-    return state
 
 
 def asset(path, relative):
@@ -58,19 +81,78 @@ def save_state(path, state):
 
 
 def status(path, state):
+    intent = state.get("intent", "internal_prototype")
+    print(f"Job: {state['job_id']} ({intent}, {state.get('mode') or 'mode pending'})")
+    for stage, result in state.get("stages", {}).items():
+        print(f"{stage}: {result}")
     for scene in state["scenes"]:
         image = asset(path, scene["keyframe"]).is_file()
-        clip = asset(path, scene["clip"]).is_file()
+        clip_path = asset(path, scene["clip"])
+        clip = clip_path.is_file()
         kind = (scene.get("motion_source") or {}).get("kind", "unverified")
+        recorded = scene.get("motion_review") or {}
+        review = recorded.get("status", "pending")
+        if clip and review == "accepted" and recorded.get("sha256") != sha256(clip_path):
+            review = "stale"
         print(f"{scene['id']}: keyframe={'present' if image else 'missing'}  "
-              f"clip={kind if clip else 'missing'}")
+              f"clip={kind if clip else 'missing'}  review={review}")
     print("Narration:", "present" if asset(path, state["audio"]["path"]).is_file() else "missing")
+    for label, export in state.get("exports", {}).items():
+        export_path = (ROOT / export["path"]).resolve()
+        present = export_path.is_relative_to(ROOT / "output") and export_path.is_file()
+        review = export.get("review", "pending")
+        if isinstance(review, dict):
+            review = review.get("status", "pending")
+        if present and export.get("sha256") and export["sha256"] != sha256(export_path):
+            review = "stale"
+        print(f"{label}: {export['path']} ({'present' if present else 'missing'}, {review})")
+    for blocker in state.get("blockers", []):
+        print("Blocker:", blocker)
+    if state.get("next_action"):
+        print("Next:", state["next_action"])
     for action in state.get("manual_actions", []):
         if action["status"] == "pending":
             print("Pending:", action["action"])
 
 
+def handoff(path, state):
+    check_timeline(state)
+    blocks = [f"# Motion handoff for {state['job_id']}"]
+    holds = []
+    for scene in state["scenes"]:
+        clip = asset(path, scene["clip"])
+        if clip.is_file():
+            continue
+        keyframe = asset(path, scene["keyframe"])
+        if not keyframe.is_file() or not scene.get("motion_prompt"):
+            holds.append(f"- {scene['id']} needs a start frame and motion prompt.")
+            continue
+        if "keyframe_review" in scene and (scene["keyframe_review"] or {}).get("status") != "accepted":
+            holds.append(f"- {scene['id']} needs an accepted start frame.")
+            continue
+        minimum = scene["seconds"] + scene.get("trim_in", 0)
+        duration = scene.get("generation_seconds")
+        if duration is not None and (not math.isfinite(duration) or duration < minimum):
+            raise ValueError(f"{scene['id']}: generation duration cannot cover the edit.")
+        duration = f"{duration:g} s requested, at least {minimum:g} s usable" if duration else f"at least {minimum:g} s usable"
+        blocks.append(
+            f"## {scene['id']} — {scene['title']}\n\n"
+            f"- Start frame `{keyframe.relative_to(path.parent).as_posix()}`\n"
+            f"- Output `{clip.relative_to(path.parent).as_posix()}` · 9:16 · {duration}\n\n"
+            f"```text\n{scene['motion_prompt']}\n```"
+        )
+    if len(blocks) == 1 and not holds:
+        blocks.append("All expected clip files are present. Review each take and record its source before rendering.")
+    else:
+        blocks.insert(1, "Resolve paths from the directory containing this job's state file. "
+                      "Use one output per shot and retain provider markings. Report the model and take for each clip.")
+    if holds:
+        blocks.append("## Held shots\n\n" + "\n".join(holds))
+    print("\n\n".join(blocks))
+
+
 def narrate(path, state, model_dir, voice):
+    check_timeline(state)
     import numpy as np
     from zerotts import ZeroTTS
 
@@ -172,6 +254,7 @@ def check_cues(state):
 def render(path, state, args):
     from video_frames import render_frames
 
+    check_timeline(state)
     scene_cues = check_cues(state)
     narration = asset(path, state["audio"]["path"])
     if not narration.is_file() or not state["audio"].get("source"):
@@ -190,10 +273,30 @@ def render(path, state, args):
             candidate = asset(path, scene["clip"])
         if not candidate.is_file():
             raise ValueError(f"Missing asset: {candidate}")
+        if not args.animatic and "motion_review" in scene:
+            review = scene["motion_review"] or {}
+            if review.get("status") != "accepted" or review.get("sha256") != sha256(candidate):
+                raise ValueError(f"{scene['id']}: review the current clip before rendering.")
         inputs.append(candidate)
-    if not args.animatic and "ai_video" not in kinds:
+    if not args.animatic and state.get("requires_ai_motion", True) and "ai_video" not in kinds:
         raise ValueError("The final prototype requires at least one actual AI-generated motion scene.")
 
+    bed = state["audio"].get("sound_bed")
+    audio_input = ["-i", str(narration)]
+    audio_mix = ["-map", "1:a:0", "-af", "loudnorm=I=-16:LRA=7:TP=-1.5,apad"]
+    if bed:
+        bed_path = asset(path, bed["path"])
+        gain = bed.get("gain_db", -20)
+        if not bed_path.is_file() or not bed.get("source") or not math.isfinite(gain) or gain > 0:
+            raise ValueError("Provide a documented sound bed with a finite, nonpositive gain in dB.")
+        audio_input += ["-i", str(bed_path)]
+        audio_mix = [
+            "-filter_complex",
+            f"[1:a]loudnorm=I=-16:LRA=7:TP=-1.5,aresample=48000,apad[vo];"
+            f"[2:a]volume={gain}dB[bed];"
+            "[vo][bed]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:LRA=7:TP=-1.5[mix]",
+            "-map", "[mix]",
+        ]
     duration = sum(scene["seconds"] for scene, _ in scene_cues)
     out = ROOT / "output" / state["job_id"]
     out.mkdir(parents=True, exist_ok=True)
@@ -205,32 +308,40 @@ def render(path, state, args):
         encoded = Path(scratch) / "encoded.mp4"
         srt = Path(scratch) / "captions.srt"
         disclosure = "BẢN NHÁP · ẢNH TĨNH" if args.animatic else "HÌNH ẢNH MINH HỌA BẰNG AI"
+        if not args.animatic and "ai_video" not in kinds:
+            disclosure = None
         render_frames(intermediate, scene_cues, inputs, args.font, disclosure, args.animatic, (WIDTH, HEIGHT), FPS)
         run([
-            args.ffmpeg, "-v", "error", "-nostdin", "-i", str(intermediate), "-i", str(narration),
-            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            args.ffmpeg, "-v", "error", "-nostdin", "-i", str(intermediate), *audio_input,
+            "-map", "0:v:0", *audio_mix, "-c:v", "libx264", "-pix_fmt", "yuv420p",
             "-preset", "fast", "-crf", "18", "-threads", "4",
-            "-af", "loudnorm=I=-16:LRA=7:TP=-1.5,apad", "-c:a", "aac", "-ar", "48000",
+            "-c:a", "aac", "-ar", "48000",
             "-t", str(duration), "-movflags", "+faststart", str(encoded),
         ])
         probe = verify_file(encoded, args.ffmpeg, args.ffprobe, duration)
         write_srt(srt, scene_cues)
         encoded.replace(result)
         srt.replace(captions)
-    with result.open("rb") as handle:
-        checksum = hashlib.file_digest(handle, "sha256").hexdigest()
     state.setdefault("exports", {})[label] = {
         "path": result.relative_to(ROOT).as_posix(),
         "captions": captions.relative_to(ROOT).as_posix(),
         "duration_seconds": probe,
-        "sha256": checksum,
+        "sha256": sha256(result),
         "review": "pending_visual_audio_review",
     }
     if not args.animatic:
         state["stages"]["edit"] = "rendered"
         state["stages"]["review"] = "pending"
+        if "delivery" in state["stages"]:
+            state["stages"]["delivery"] = "pending"
+        state["next_action"] = "Watch the current export and record the final video and audio review."
     save_state(path, state)
     print(result)
+
+
+def sha256(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def verify_file(path, ffmpeg, ffprobe, duration):
@@ -250,7 +361,11 @@ def verify_file(path, ffmpeg, ffprobe, duration):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    init = commands.add_parser("init")
+    init.add_argument("job_id")
+    init.add_argument("--url")
     commands.add_parser("status").add_argument("state", type=Path)
+    commands.add_parser("handoff").add_argument("state", type=Path)
     voice = commands.add_parser("narrate")
     voice.add_argument("state", type=Path)
     voice.add_argument("--model-dir", required=True, type=Path)
@@ -262,13 +377,18 @@ def main():
     edit.add_argument("--ffprobe", default=os.environ.get("AFFILIATE_FFPROBE", "ffprobe"))
     edit.add_argument("--font", type=Path)
     args = parser.parse_args()
-    path = args.state.resolve()
     try:
+        if args.command == "init":
+            init_job(args.job_id, args.url)
+            return
+        path = args.state.resolve()
         state = load_state(path)
         if args.command == "status":
             status(path, state)
         elif args.command == "narrate":
             narrate(path, state, args.model_dir, args.voice)
+        elif args.command == "handoff":
+            handoff(path, state)
         else:
             render(path, state, args)
     except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
@@ -276,4 +396,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

@@ -111,7 +111,7 @@ def still_frames(path, count, size):
 def render_frames(output, scenes, inputs, font_path, disclosure, animatic, size, fps):
     font = caption_font(font_path)
     width, height = size
-    label = caption_card(disclosure, font, 16, width - 130)
+    label = caption_card(disclosure, font, 16, width - 130) if disclosure else None
     writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), fps, size)
     if not writer.isOpened():
         writer.release()
@@ -129,7 +129,8 @@ def render_frames(output, scenes, inputs, font_path, disclosure, animatic, size,
                 frames = motion_frames(path, scene.get("trim_in", 0), count, fps, size)
             with_frame = 0
             for index, frame in enumerate(frames):
-                overlay(frame, label, round(width * 0.05), round(height * 0.048))
+                if label is not None:
+                    overlay(frame, label, round(width * 0.05), round(height * 0.048))
                 time = index / fps
                 for cue, card in cards:
                     if cue["start"] <= time < cue["end"]:

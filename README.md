@@ -1,14 +1,24 @@
 # AI Affiliate Video Studio
 
-A local agent workspace for creating natural, useful Vietnamese affiliate videos from a product link, product images, or product information.
+A local production workspace for Codex and Antigravity. Give the agent a product URL, images, or facts to make a Vietnamese 9:16 affiliate video. The same workflow supports fashion lookbooks, product demos, and consented virtual try-on.
 
-```text
-Product input → research → concept → script and storyboard
-→ AI keyframes and motion clips → narration, captions and edit → MP4
+## Run a job
+
+Open the repository root in either agent. [Codex discovers project skills](https://learn.chatgpt.com/docs/build-skills) and [Antigravity discovers the same project rules and skills](https://antigravity.google/docs/customization-discovery/). If discovery is unavailable, ask the agent to read [AGENTS.md](AGENTS.md) and [the master skill](.agents/skills/affiliate-video-creator/SKILL.md) from disk.
+
+- New video — `Tạo video affiliate tiếng Việt cho sản phẩm này: [URL]`
+- Resume in either agent — `Tiếp tục job jack-lane-essence từ workspace/jack-lane-essence/state.json.`
+- Try-on — `Tạo video thử đồ ảo từ ảnh người và ảnh áo này, giữ nguyên gương mặt và họa tiết áo.`
+
+The agent follows the [production workflow](workflows/product-to-video.md), selects the relevant skills, and saves portable job state in `workspace/<job>/state.json`. Keep the ignored `workspace/` directory on the shared disk when switching agents. Before switching machines, transfer the job and its authorized media through an approved channel. Git tracks the operating materials only.
+
+```powershell
+python tools/studio.py init my-product --url 'https://example.com/product'
+python tools/studio.py status workspace/my-product/state.json
+# After approving start frames
+python tools/studio.py handoff workspace/my-product/state.json
 ```
 
-## Run the prototype
+For rendering, audio and resume fields, follow the [state and tool reference](.agents/skills/affiliate-video-creator/references/state.md). See the [capability snapshot](docs/PROTOTYPE_CAPABILITIES.md) for this workstation and the [skill provenance and cleanup record](docs/INTEGRATION.md) for maintenance.
 
-Open the repository in Codex or Antigravity and invoke [affiliate-video-creator](.agents/skills/affiliate-video-creator/SKILL.md) with one product link or asset. It creates or resumes `workspace/<job>/state.json`, uses the tools the agent can access, and gives a minimal subscription handoff when a generation step requires the operator. Supply any returned clips to either agent in the same workspace. The intended deliverable is a 15–30 second vertical Vietnamese MP4 in `output/<job>/`.
-
-The [prototype brief](docs/RESEARCH_BRIEF.md), [architecture](docs/ARCHITECTURE.md), and [roadmap](docs/ROADMAP.md) define the current direction. The [Phase 1 findings](research/RESEARCH.md) and [Phase 2 independent review](research/INDEPENDENT_REVIEW.md) preserve prior research and publication questions. Follow [AGENTS.md](AGENTS.md) for current permissions and operating rules.
+A complete delivery contains a watched and approved vertical MP4, subtitle file, suggested Vietnamese caption and relevant hashtags, plus a thumbnail where useful. Output files go to `output/<job>/`. Motion or access that still needs action appears in job state and its handoff. Internal delivery and platform release have their own checks.
