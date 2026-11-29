@@ -108,25 +108,30 @@ def still_frames(path, count, size):
         yield frame.copy()
 
 
-def render_frames(output, scenes, inputs, font_path, disclosure, animatic, size, fps):
+def render_frames(output, scenes, inputs, font_path, disclosure, mode, size, fps):
     font = caption_font(font_path)
     width, height = size
-    label = caption_card(disclosure, font, 16, width - 130) if disclosure else None
+    label_size = 22 if mode == "agent_rendered" else 16
+    label = caption_card(disclosure, font, label_size, width - 130) if disclosure else None
     writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), fps, size)
     if not writer.isOpened():
         writer.release()
         raise ValueError("OpenCV could not create an MP4 intermediate.")
     try:
-        for (scene, cues), path in zip(scenes, inputs, strict=True):
+        for (scene, cues), source in zip(scenes, inputs, strict=True):
             cards = [(cue, caption_card(cue["text"], font, 36, width - 150)) for cue in cues]
             caption_bottom = round(height * scene.get("caption_bottom", 0.80))
             if not max(card.shape[0] for _, card in cards) <= caption_bottom <= height:
                 raise ValueError(f"{scene['id']}: caption position is outside the picture.")
             count = round(scene["seconds"] * fps)
-            if animatic:
-                frames = still_frames(path, count, size)
+            if mode == "agent_rendered":
+                frames = source.frames(count, fps)
+            elif mode == "animatic":
+                if not source.is_file():
+                    raise ValueError(f"Missing asset: {source}")
+                frames = still_frames(source, count, size)
             else:
-                frames = motion_frames(path, scene.get("trim_in", 0), count, fps, size)
+                frames = motion_frames(source, scene.get("trim_in", 0), count, fps, size)
             with_frame = 0
             for index, frame in enumerate(frames):
                 if label is not None:
@@ -139,7 +144,7 @@ def render_frames(output, scenes, inputs, font_path, disclosure, animatic, size,
                 writer.write(frame)
                 with_frame += 1
             if with_frame != count:
-                raise ValueError(f"{path.name} could not supply every output frame.")
+                raise ValueError(f"{scene['id']} could not supply every output frame.")
             print(f"{scene['id']}: {count} frames", flush=True)
     finally:
         writer.release()

@@ -2,6 +2,8 @@
 
 Checked on 2026-11-29. Tool availability is specific to the active agent and account. Run only the route needed by the current job.
 
+[Video execution choices](VIDEO_EXECUTION.md) records the later Mode A render, the local Remotion smoke test, the ComfyUI graph preflight and the optional Mode B routes.
+
 | Capability | Verified here |
 | --- | --- |
 | Product evidence and reference images | Local inspection of the exact Jack Lane listing photos and existing assets. The built-in Codex ImageGen tool produced corrected, versioned pilot keyframes from synthetic inputs. No separate API key was used. |

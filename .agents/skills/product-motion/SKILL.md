@@ -28,6 +28,8 @@ No speech, new marks, hands or cuts.
 
 If fidelity fails, reduce motion amplitude, hide unsupported angles, edit the keyframe, or use a different shot. Retry only the failed take. Save prompt and input revision, provider settings, model, requested duration, expected output and an acceptance criterion.
 
+For model-backed motion, choose a provider by supported control, clip length, identity fidelity and measurable availability. Follow the [Mode B execution and ComfyUI preflight](../affiliate-video-creator/references/media-execution.md). This incorporates graph inventory and one-shot diagnostics from Open Higgsfield and the explicit graph-output contract in OpenMontage. Preserve the start asset and review criteria when retrying with another provider. Use [agent-video-composition](../agent-video-composition/SKILL.md) for animation of layout layers.
+
 ## Personal-photo try-on
 
 1. Confirm adult likeness consent, intended destination and allowed processing. Use a clear frontal or slight three-quarter photo with hands clear of the torso and soft light. Use a separate front or flat-lay garment image of the exact variant. Keep original and derivative personal media local by default.

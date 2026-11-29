@@ -8,6 +8,8 @@ license: MIT
 
 ## Review and rank takes
 
+For Mode A, review the animated layout and its rendered beats. Check whether the composited movement reveals product information, keeps the visual claim grounded and leaves time to read. Follow the clip-provenance steps below for Mode B and for supplementary live takes.
+
 1. Check original local files and provenance. Probe codec, dimensions and orientation, duration and available audio. Confirm that the chosen trim yields enough real frames. Watch the action at normal speed, then check first, middle, last and any contact or occlusion frames against the approved still and exact SKU. Adjacent clips should agree in feature geometry, color, character, light and direction of movement.
 2. Judge the facts first. Reject a materially changed item, drifting text, extra buttons, invented effects, a facial change, broken hands or an appearance that contradicts the spoken line. Review shadows and fabric during motion at the contact area. A visually attractive wrong SKU still fails. Log a concrete timestamp, expected feature, observed issue and smallest repair.
 3. Compare remaining takes for buyer clarity, natural phone-shot feel and continuity with adjacent clips. Keep the stronger usable trim, record the file hash and accepted trim, and preserve originals. Eye and ear checks determine quality. Local probes confirm only technical properties.

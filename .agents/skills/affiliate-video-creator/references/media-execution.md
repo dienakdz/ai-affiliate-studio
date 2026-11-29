@@ -1,14 +1,37 @@
-# Media execution and handoff
+# Motion model execution and handoff
 
-## Choose a supported route
+Use this for Mode B. [Mode A](agent-render.md) uses local programmatic animation and skips the video model. A provider is a job decision, not a studio dependency.
 
-1. Inspect the active agent's native image and video tools. Confirm input support, generation type, costs or included quota, and a saved local output. A skill or subscription name does not establish API or model access.
-2. If needed, check officially supported integrations for the existing account. Use the approved product interface when direct access is absent and its terms, browser capability, and asset permissions allow it. Never use private endpoints, credentials taken from browser storage, or limit workarounds.
-3. For Flow, check the account UI and choose a supported first-frame portrait model. Use one result per shot with a duration at least the planned trim plus usable seconds. Recheck the displayed credit cost. Prefer one diagnostic shot for a difficult product before spending on the rest. Save original downloads unmodified and record provider, model, prompt revision, take, duration and visible marking. The current UI and official guides establish what can run. [Flow generation](https://support.google.com/flow/answer/16353334?hl=en) · [Model support](https://support.google.com/flow/answer/16352836?hl=en) · [Included credits](https://support.google.com/flow/answer/16526234)
-4. Antigravity can use its available tools or the same authorized subscription interface. Keep the job files local and check available capabilities when switching. See the [workstation snapshot](../../../../docs/PROTOTYPE_CAPABILITIES.md).
+## Select a compatible route
 
-## When media is blocked
+1. Pick image-to-video when exact SKU details matter. Use an approved start frame and one observable action. Pick text-to-video for a scene without an identity-sensitive starting view. Write a full shot description including the subject, environment, camera and intended hold. Reserve fast motion or a second reference frame for a model tested on that control.
+2. Inspect native tools and existing subscriptions. Use an authorized account UI or connected integration with a supported mode, ratio and duration. Check export availability, markings and the displayed quota. [Gemini Apps](https://support.google.com/gemini/answer/16126339?hl=en) and [Google Flow](https://support.google.com/flow/answer/16353334?hl=en) are optional candidates. A subscription name does not establish account entitlement or API access.
+3. For an approved ComfyUI target, use a known model-and-workflow pair. Inventory the exact graph, node packs, checkpoints, text encoder and VAE. Verify disk, GPU, platform, precision, model license and actual required node versions before install. Use the graph preflight below, then run a single low-cost diagnostic before longer or repeated clips. Open weights have their own terms.
+4. Choose one diagnostic shot whose acceptance can be checked quickly. Keep the original output and log model, provider, input revision, settings, prompt, take and usable duration. Preserve watermarks and review the current clip before rendering. Review motion and SKU fidelity independently.
 
-Finish evidence, script, still review, narration, caption timing and delivery copy as far as the available inputs allow. Prepare one job-level handoff with the supported interface and any required interaction, exact accepted input file per shot, the matching prompt, ratio, duration, one-result setting, expected destination, and model information to return. Run `studio.py handoff` to collect missing shots. Keep `state.json` authoritative and update the handoff after a prompt or asset changes.
+The [execution comparison](../../../../docs/VIDEO_EXECUTION.md) lists the inspected workflows and workstation limits.
 
-When takes arrive, check actual files even if the state still says blocked. Resolve the matching source and inspect before acceptance. Retry only when the failure or available integration has changed, or the review identifies a targeted repair. Use FFmpeg, OpenCV and still previews for post-production and planning. Record an animatic or a pan/zoom treatment by its actual type, and keep the required AI motion stage pending until genuine generated footage exists.
+## ComfyUI graph preflight
+
+Inspect a trusted API-format graph on disk. This step uses Python only and reads literal model references.
+
+```powershell
+python tools/comfy_preflight.py path/to/shot.api.json
+```
+
+If you already have an approved local ComfyUI runtime, save its `GET /object_info` response and compare advertised node and model options.
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8188/object_info' |
+  ConvertTo-Json -Depth 100 |
+  Set-Content -Encoding utf8 object-info.json
+python tools/comfy_preflight.py path/to/shot.api.json --object-info object-info.json
+```
+
+Check dynamic paths and loader options the snapshot does not expose. Passing inventory is a prerequisite to a render test. Submit through the installed UI or documented API of the approved target, then import the original MP4 as `ai_video`.
+
+## If a route is blocked
+
+Finish evidence, script, still review, narration, captions and delivery copy independently. Record the provider under consideration and prepare one handoff with exact approved start images where applicable, prompts, clip settings, destination and required provenance. Run `studio.py handoff` for missing clips. Change providers when a measured capability, fidelity issue or account access makes that useful. Preserve approved takes while changing route for unfinished shots.
+
+When files arrive, review the actual output and usable trim before acceptance. If the requested result requires genuine action, leave Mode B pending until a model supplies the remaining clips. A separately requested Mode A edit can use the same evidence and timing with its own manifest and export.

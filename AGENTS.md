@@ -7,7 +7,7 @@ Codex with ChatGPT Plus is the primary agent. Antigravity with Google AI Pro can
 ## Production routing
 
 1. For affiliate video, product video, fashion video, virtual try-on, or a production resume, load [affiliate-video-creator](.agents/skills/affiliate-video-creator/SKILL.md).
-2. Select a mode in the [production workflow](workflows/product-to-video.md) and load only the specialists for the active stages. Search `workspace/` for the matching job before initializing one.
+2. Select the creative treatment and either agent-rendered or generative video in the [production workflow](workflows/product-to-video.md). Load only the specialists for the active stages. Search `workspace/` for the matching job before initializing one.
 3. Execute the next work from `workspace/<job>/state.json`, check the artifacts on disk, and persist decisions, accepted media, defects, and one next action at each checkpoint. Finish independent stages before returning a specific blocker or handoff. Resolve routine creative choices with sensible defaults.
 4. A complete cut has approved motion of the required kind, Vietnamese audio and subtitles, a playable and reviewed vertical MP4, and delivery copy in `output/<job>/`. An animatic is a preview. A try-on still requested on its own ends after image review.
 

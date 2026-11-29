@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / ".agents/skills/affiliate-video-creator/references/state.template.json"
 WIDTH, HEIGHT, FPS = 720, 1280, 24
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
+PRODUCTION_MODES = ("agent_rendered", "generative")
 
 
 def load_state(path):
@@ -25,7 +26,14 @@ def load_state(path):
     return state
 
 
-def init_job(job_id, url):
+def mode_for(state):
+    mode = state.get("production_mode")
+    if mode is not None and mode not in PRODUCTION_MODES:
+        raise ValueError("Use agent_rendered or generative for production_mode.")
+    return mode or "generative"
+
+
+def init_job(job_id, url, production_mode=None):
     if not ID.fullmatch(job_id):
         raise ValueError("Use a lowercase job ID with letters, digits and hyphens.")
     workspace = ROOT / "workspace"
@@ -36,6 +44,8 @@ def init_job(job_id, url):
     path = job / "state.json"
     state = load_state(TEMPLATE)
     state["job_id"] = job_id
+    state["production_mode"] = production_mode
+    state["requires_ai_motion"] = production_mode != "agent_rendered"
     if url:
         state["inputs"]["url"] = url
         state["product"]["url"] = url
@@ -82,11 +92,21 @@ def save_state(path, state):
 
 def status(path, state):
     intent = state.get("intent", "internal_prototype")
-    print(f"Job: {state['job_id']} ({intent}, {state.get('mode') or 'mode pending'})")
+    mode = mode_for(state)
+    print(f"Job: {state['job_id']} ({intent}, {state.get('mode') or 'creative mode pending'}, "
+          f"{state.get('production_mode') or 'legacy clip workflow'})")
     for stage, result in state.get("stages", {}).items():
         print(f"{stage}: {result}")
     for scene in state["scenes"]:
-        image = asset(path, scene["keyframe"]).is_file()
+        if mode == "agent_rendered":
+            layers = scene.get("layout", {}).get("layers", [])
+            missing = sum(not asset(path, layer["path"]).is_file() for layer in layers if layer["type"] == "image")
+            print(f"{scene['id']}: {len(layers)} composition layers, {missing} missing images")
+            continue
+        image = bool(scene.get("keyframe")) and asset(path, scene["keyframe"]).is_file()
+        image_status = "present" if image else "missing"
+        if scene.get("motion_input") == "text_to_video" and not scene.get("keyframe"):
+            image_status = "optional"
         clip_path = asset(path, scene["clip"])
         clip = clip_path.is_file()
         kind = (scene.get("motion_source") or {}).get("kind", "unverified")
@@ -94,7 +114,7 @@ def status(path, state):
         review = recorded.get("status", "pending")
         if clip and review == "accepted" and recorded.get("sha256") != sha256(clip_path):
             review = "stale"
-        print(f"{scene['id']}: keyframe={'present' if image else 'missing'}  "
+        print(f"{scene['id']}: keyframe={image_status}  "
               f"clip={kind if clip else 'missing'}  review={review}")
     print("Narration:", "present" if asset(path, state["audio"]["path"]).is_file() else "missing")
     for label, export in state.get("exports", {}).items():
@@ -116,20 +136,34 @@ def status(path, state):
 
 
 def handoff(path, state):
+    if mode_for(state) == "agent_rendered":
+        print("This job renders its layouts locally. No video generation handoff is needed.")
+        return
     check_timeline(state)
     blocks = [f"# Motion handoff for {state['job_id']}"]
+    provider = (state.get("motion_handoff") or {}).get("provider")
     holds = []
     for scene in state["scenes"]:
         clip = asset(path, scene["clip"])
         if clip.is_file():
             continue
-        keyframe = asset(path, scene["keyframe"])
-        if not keyframe.is_file() or not scene.get("motion_prompt"):
-            holds.append(f"- {scene['id']} needs a start frame and motion prompt.")
+        motion_input = scene.get("motion_input", "image_to_video")
+        if motion_input not in {"image_to_video", "text_to_video"}:
+            raise ValueError(f"{scene['id']}: use image_to_video or text_to_video for motion_input.")
+        if not scene.get("motion_prompt"):
+            holds.append(f"- {scene['id']} needs a motion prompt.")
             continue
-        if "keyframe_review" in scene and (scene["keyframe_review"] or {}).get("status") != "accepted":
-            holds.append(f"- {scene['id']} needs an accepted start frame.")
-            continue
+        if motion_input == "image_to_video":
+            keyframe = asset(path, scene["keyframe"]) if scene.get("keyframe") else None
+            if keyframe is None or not keyframe.is_file():
+                holds.append(f"- {scene['id']} needs a start frame.")
+                continue
+            if "keyframe_review" in scene and (scene["keyframe_review"] or {}).get("status") != "accepted":
+                holds.append(f"- {scene['id']} needs an accepted start frame.")
+                continue
+            source = f"- Start frame `{keyframe.relative_to(path.parent).as_posix()}`"
+        else:
+            source = "- Text-to-video from the scene prompt"
         minimum = scene["seconds"] + scene.get("trim_in", 0)
         duration = scene.get("generation_seconds")
         if duration is not None and (not math.isfinite(duration) or duration < minimum):
@@ -137,7 +171,7 @@ def handoff(path, state):
         duration = f"{duration:g} s requested, at least {minimum:g} s usable" if duration else f"at least {minimum:g} s usable"
         blocks.append(
             f"## {scene['id']} — {scene['title']}\n\n"
-            f"- Start frame `{keyframe.relative_to(path.parent).as_posix()}`\n"
+            f"{source}\n"
             f"- Output `{clip.relative_to(path.parent).as_posix()}` · 9:16 · {duration}\n\n"
             f"```text\n{scene['motion_prompt']}\n```"
         )
@@ -146,6 +180,8 @@ def handoff(path, state):
     else:
         blocks.insert(1, "Resolve paths from the directory containing this job's state file. "
                       "Use one output per shot and retain provider markings. Report the model and take for each clip.")
+        if provider:
+            blocks.insert(2, f"Selected route: {provider}. Confirm its model and quota before submitting.")
     if holds:
         blocks.append("## Held shots\n\n" + "\n".join(holds))
     print("\n\n".join(blocks))
@@ -251,35 +287,56 @@ def check_cues(state):
     return scene_cues
 
 
-def render(path, state, args):
-    from video_frames import render_frames
-
-    check_timeline(state)
-    scene_cues = check_cues(state)
-    narration = asset(path, state["audio"]["path"])
-    if not narration.is_file() or not state["audio"].get("source"):
-        raise ValueError("Provide narration and record its source before rendering.")
+def clip_inputs(path, scenes):
     inputs = []
     kinds = set()
-    for scene, _ in scene_cues:
-        if args.animatic:
-            candidate = asset(path, scene["keyframe"])
-        else:
-            source = scene.get("motion_source") or {}
-            kind = source.get("kind")
-            if kind not in {"ai_video", "live_video"} or not source.get("tool"):
-                raise ValueError(f"{scene['id']}: verified scene provenance is missing. Check the handoff.")
-            kinds.add(kind)
-            candidate = asset(path, scene["clip"])
+    for scene in scenes:
+        source = scene.get("motion_source") or {}
+        kind = source.get("kind")
+        if kind not in {"ai_video", "live_video"} or not source.get("tool"):
+            raise ValueError(f"{scene['id']}: verified scene provenance is missing. Check the handoff.")
+        kinds.add(kind)
+        candidate = asset(path, scene["clip"])
         if not candidate.is_file():
             raise ValueError(f"Missing asset: {candidate}")
-        if not args.animatic and "motion_review" in scene:
+        if "motion_review" in scene:
             review = scene["motion_review"] or {}
             if review.get("status") != "accepted" or review.get("sha256") != sha256(candidate):
                 raise ValueError(f"{scene['id']}: review the current clip before rendering.")
         inputs.append(candidate)
-    if not args.animatic and state.get("requires_ai_motion", True) and "ai_video" not in kinds:
-        raise ValueError("The final prototype requires at least one actual AI-generated motion scene.")
+    return inputs, kinds
+
+
+def render(path, state, args):
+    from video_frames import caption_font, render_frames
+
+    check_timeline(state)
+    scene_cues = check_cues(state)
+    scenes = state["scenes"]
+    narration = asset(path, state["audio"]["path"])
+    if not narration.is_file() or not state["audio"].get("source"):
+        raise ValueError("Provide narration and record its source before rendering.")
+
+    mode = "animatic" if args.animatic else mode_for(state)
+    if mode == "agent_rendered":
+        from agent_composition import prepare_compositions
+
+        inputs, image_sources = prepare_compositions(
+            scenes, (WIDTH, HEIGHT), caption_font(args.font), lambda name: asset(path, name)
+        )
+        label = "agent-rendered"
+        disclosure = "ẢNH AI · DỰNG TỪ ẢNH" if "ai_image" in image_sources else "DỰNG TỪ ẢNH"
+        kinds = {"programmatic_animation"}
+    elif mode == "animatic":
+        inputs = [asset(path, scene["keyframe"]) for scene in scenes]
+        label, disclosure, kinds = "animatic", "BẢN NHÁP · ẢNH TĨNH", {"static_preview"}
+    else:
+        inputs, kinds = clip_inputs(path, scenes)
+        needs_ai = state.get("production_mode") == "generative" or state.get("requires_ai_motion", True)
+        if needs_ai and "ai_video" not in kinds:
+            raise ValueError("The generative workflow requires at least one actual AI-generated motion scene.")
+        label = "affiliate-video"
+        disclosure = "HÌNH ẢNH MINH HỌA BẰNG AI" if "ai_video" in kinds else None
 
     bed = state["audio"].get("sound_bed")
     audio_input = ["-i", str(narration)]
@@ -300,17 +357,13 @@ def render(path, state, args):
     duration = sum(scene["seconds"] for scene, _ in scene_cues)
     out = ROOT / "output" / state["job_id"]
     out.mkdir(parents=True, exist_ok=True)
-    label = "animatic" if args.animatic else "affiliate-video"
     result = out / (label + ".mp4")
     captions = out / (label + ".srt")
     with tempfile.TemporaryDirectory(dir=out) as scratch:
         intermediate = Path(scratch) / "frames.mp4"
         encoded = Path(scratch) / "encoded.mp4"
         srt = Path(scratch) / "captions.srt"
-        disclosure = "BẢN NHÁP · ẢNH TĨNH" if args.animatic else "HÌNH ẢNH MINH HỌA BẰNG AI"
-        if not args.animatic and "ai_video" not in kinds:
-            disclosure = None
-        render_frames(intermediate, scene_cues, inputs, args.font, disclosure, args.animatic, (WIDTH, HEIGHT), FPS)
+        render_frames(intermediate, scene_cues, inputs, args.font, disclosure, mode, (WIDTH, HEIGHT), FPS)
         run([
             args.ffmpeg, "-v", "error", "-nostdin", "-i", str(intermediate), *audio_input,
             "-map", "0:v:0", *audio_mix, "-c:v", "libx264", "-pix_fmt", "yuv420p",
@@ -327,10 +380,13 @@ def render(path, state, args):
         "captions": captions.relative_to(ROOT).as_posix(),
         "duration_seconds": probe,
         "sha256": sha256(result),
+        "motion_kinds": sorted(kinds),
         "review": "pending_visual_audio_review",
     }
     if not args.animatic:
         state["stages"]["edit"] = "rendered"
+        if mode == "agent_rendered":
+            state["stages"]["motion"] = "programmatic_rendered"
         state["stages"]["review"] = "pending"
         if "delivery" in state["stages"]:
             state["stages"]["delivery"] = "pending"
@@ -364,6 +420,7 @@ def main():
     init = commands.add_parser("init")
     init.add_argument("job_id")
     init.add_argument("--url")
+    init.add_argument("--production-mode", choices=PRODUCTION_MODES)
     commands.add_parser("status").add_argument("state", type=Path)
     commands.add_parser("handoff").add_argument("state", type=Path)
     voice = commands.add_parser("narrate")
@@ -379,7 +436,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "init":
-            init_job(args.job_id, args.url)
+            init_job(args.job_id, args.url, args.production_mode)
             return
         path = args.state.resolve()
         state = load_state(path)

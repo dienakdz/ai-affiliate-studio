@@ -4,13 +4,13 @@ One writer owns each job. Open the same workspace directory in Codex or Antigrav
 
 | Field | Record |
 | --- | --- |
-| `inputs`, `intent`, `mode` | Original URL, description and job-relative attachments, desired output and platform, consent and allowed destinations. Use `requires_ai_motion: false` only for an explicitly requested live-footage edit or a still-only deliverable. |
+| `inputs`, `intent`, `mode`, `production_mode` | Original input and permissions, creative treatment (`mode`), and the production mode `agent_rendered` or `generative`. Omitted production mode preserves the existing clip workflow. Legacy `requires_ai_motion: false` remains available for live footage. Explicit `generative` requires at least one accepted AI-generated clip. |
 | `product` | Exact variant, source IDs and observations, evidence-linked claim IDs, unknowns and visual anchors. |
 | `concept` | Buyer question, selected opening and alternatives, audience, treatment and CTA. Add the job-relative `script` and any reference notes when saved separately. |
-| `scenes` | Ordered timed storyboard and media contract. Durations use 24 fps frame boundaries and `trim_in` counts seconds. Choose the simplest framing and action that deliver each beat. |
+| `scenes` | Ordered timed storyboard and media contract. Durations use 24 fps frame boundaries and `trim_in` counts seconds. Mode A uses [local layouts](agent-render.md). Mode B defaults to `motion_input: image_to_video` and supports `text_to_video` when no start frame is needed. |
 | `audio` | Job-relative narration `path`, documented `source`, exact `cues` keyed by scene ID, `shot_seconds` and `shot_order`. Cues are ordered and relative to each scene. `sound_bed` is optional, with its job-relative `path`, `source`, and `gain_db` (default −20). The bed is a finished timeline of cleared music, room tone or effects starting at zero. |
 | `stages`, `issues`, `blockers`, `manual_actions`, `next_action` | Stage status and quality observations, active blocker and any pending human task. Use one specific next action. Mark accepted stages `complete` and leave unfinished work `pending`, `blocked` or `manual_handoff`. |
-| `exports`, `delivery` | Repo-relative MP4/SRT paths and current file hash, a dated review with verdict and defect checks, delivery text and thumbnail paths. Set review and delivery complete only after watching the current export and delivering the requested files. |
+| `exports`, `delivery` | Repo-relative MP4/SRT paths, current file hash and `motion_kinds`, plus dated review, delivery text and thumbnail paths. Set delivery status according to actual review and files. |
 
 Scene example (replace the illustrative fields with actual job values).
 
@@ -58,7 +58,9 @@ python tools/studio.py handoff workspace/my-product/state.json
 python tools/studio.py render workspace/my-product/state.json
 ```
 
-Use `--animatic` with a still storyboard for a separate labeled preview. Default video is 720×1280, 24 fps, H.264/AAC with embedded caption graphics and an SRT sidecar. Frame composition uses existing Pillow, NumPy and OpenCV. Use FFmpeg and ffprobe on PATH or set `AFFILIATE_FFMPEG` and `AFFILIATE_FFPROBE`, or pass `--ffmpeg` and `--ffprobe`. Use `--font` if needed for Vietnamese. The command decodes the final file before saving it and leaves the visual and audio review pending. Follow the [edit skill](../../affiliate-edit-review/SKILL.md) for final acceptance.
+Use `--animatic` with a still storyboard for a separate labeled preview. Mode A writes `agent-rendered.mp4`. The motion-clip path writes `affiliate-video.mp4`. Default video is 720×1280, 24 fps, H.264/AAC with embedded caption graphics and an SRT sidecar. Frame composition uses existing Pillow, NumPy and OpenCV. Use FFmpeg and ffprobe on PATH or pass `--ffmpeg` and `--ffprobe` or set `AFFILIATE_FFMPEG` and `AFFILIATE_FFPROBE`. Use `--font` if needed for Vietnamese. The command decodes the file before saving it and leaves the visual and audio review pending. Follow the [edit skill](../../affiliate-edit-review/SKILL.md) for final acceptance.
+
+For a requested comparison, use a sibling manifest in the same job folder to share authorized assets without modifying the base cut and its progress. The Jack Lane test uses `state-mode-a.json`.
 
 For optional local synthesis use the installed ZeroTTS package and an already cached model snapshot. `narrate` assembles the clip-sized voice cues from phrases and fails when voice exceeds its shot. Imported narration works with the same cue fields. If the line or timeline changes, align the cues and update the recording together.
 

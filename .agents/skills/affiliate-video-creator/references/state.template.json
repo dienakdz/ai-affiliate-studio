@@ -3,6 +3,7 @@
   "job_id": "new-job",
   "intent": "internal_prototype",
   "mode": null,
+  "production_mode": null,
   "requires_ai_motion": true,
   "inputs": {
     "url": "",
