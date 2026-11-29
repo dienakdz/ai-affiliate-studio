@@ -21,6 +21,8 @@ Research and Discovery.
 
 No frameworks, AI providers, or rendering engines have been selected yet.
 
+See the [Phase 1 research findings](research/RESEARCH.md) and [proof-of-concept roadmap](docs/ROADMAP.md).
+
 ## Available Resources
 
 - ChatGPT Plus and Codex.
