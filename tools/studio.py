@@ -326,6 +326,8 @@ def render(path, state, args):
         )
         label = "agent-rendered"
         disclosure = "ẢNH AI · DỰNG TỪ ẢNH" if "ai_image" in image_sources else "DỰNG TỪ ẢNH"
+        if state.get("intent") == "internal_prototype" and state.get("hide_composition_label") is True:
+            disclosure = None
         kinds = {"programmatic_animation"}
     elif mode == "animatic":
         inputs = [asset(path, scene["keyframe"]) for scene in scenes]

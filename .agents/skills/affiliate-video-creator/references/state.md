@@ -60,7 +60,7 @@ Use `--animatic` with a still storyboard for a separate labeled preview. Mode A 
 
 For a generated-footage job pass `--production-mode generative` to `init`. Hash reviewed clips before rendering, for example `(Get-FileHash -Algorithm SHA256 -LiteralPath 'workspace/my-product/shots/s01.mp4').Hash.ToLowerInvariant()`. If rendering reports missing provenance, check the input files and reviews and return to [media execution](media-execution.md) for unresolved shots.
 
-For a requested comparison, use a sibling manifest in the same job folder to share authorized assets without modifying the base cut and its progress. The Jack Lane test uses `state-mode-a.json`.
+Use a sibling manifest for a requested alternate cut. Keep `state.json` as the active job.
 
 For optional local synthesis use the installed ZeroTTS package and an already cached model snapshot. `narrate` assembles the clip-sized voice cues from phrases and fails when voice exceeds its shot. Imported narration works with the same cue fields. If the line or timeline changes, align the cues and update the recording together.
 

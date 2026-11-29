@@ -35,6 +35,6 @@ A 4-second scene might use the following image and reveal. Add the same cue or c
 }
 ```
 
-Render with `python tools/studio.py render <state.json>`. Use FFmpeg and ffprobe from the [local runtime](../../../../docs/PROTOTYPE_CAPABILITIES.md). Mode A writes `agent-rendered.mp4` and its SRT with the production method disclosed on screen. It uses the same technical validation and review gate as the motion-clip edit. Its export records `motion_kinds: ["programmatic_animation"]`.
+Render with `python tools/studio.py render <state.json>`. Use FFmpeg and ffprobe from the [local runtime](../../../../docs/PROTOTYPE_CAPABILITIES.md). Mode A writes `agent-rendered.mp4` and its SRT and records `motion_kinds: ["programmatic_animation"]`. For a requested clean review cut, use `hide_composition_label: true` with `intent: internal_prototype` to omit the studio's composition label. Keep AI use in the delivery notes, preserve source markings and follow release requirements for any later publication.
 
 For an A/B comparison, hold script, audio and duration constant. Record any change in source stills separately from the animation. Compare opening comprehension, product visibility, progressive detail and pacing in the actual encoded files.
