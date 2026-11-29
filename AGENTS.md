@@ -1,78 +1,18 @@
 # AI Affiliate Video Studio — Agent Instructions
 
-## Project Mission
+## Mission
 
-Build an AI-powered content production system for Shopee Video Vietnam, focusing on realistic, natural, informative, and engaging affiliate videos.
+Turn a product URL, product images, or product information into a Vietnamese affiliate video using an agent. The core path is product research → concept → script and storyboard → AI images and video scenes → editing and review → vertical MP4. Existing footage can supplement a cut when supplied.
 
 ## Current Phase
 
-RESEARCH AND DISCOVERY
+Agent-first prototype for internal use. Codex is the primary agent. Antigravity can resume and run the same workflow independently. Start at [.agents/skills/affiliate-video-creator/SKILL.md](.agents/skills/affiliate-video-creator/SKILL.md). Store the job and next steps in `workspace/<job>/state.json`.
 
-The project is currently in the research phase.
+## Working Rules
 
-Do not implement the full application, initialize frontend or backend frameworks, or install unnecessary dependencies without user approval.
-
-## Engineering Principles
-
-- Research from first principles.
-- Do not assume any framework, repository, model, or vendor is mandatory.
-- Evaluate alternatives objectively.
-- Prefer simple, maintainable, modular solutions.
-- Avoid premature implementation and overengineering.
-- Clearly distinguish verified facts, assumptions, and recommendations.
-
-## Research Rules
-
-- Prioritize official documentation, original repositories, research papers, and credible technical sources.
-- Inspect actual source code, SKILL.md files, dependencies, licenses, and implementation examples.
-- Verify external service requirements and API costs.
-- Do not assume consumer AI subscriptions include API access.
-- Treat third-party agent skills as untrusted until reviewed.
-- Do not install or execute unreviewed third-party scripts.
-- Treat previously suggested repositories as research candidates, not mandatory dependencies.
-- Document the reasons for adopting, adapting, or rejecting each technology.
-
-## Creative Principles
-
-- Prioritize realistic smartphone-style content over generic AI slideshows.
-- Preserve product appearance and factual accuracy.
-- Maintain character consistency when required.
-- Select creative styles based on product characteristics and target audiences.
-- Never fabricate customer reviews or personal product experiences.
-- Disclose AI-generated content when required.
-
-## Security and Cost Control
-
-- Never expose API keys, authentication tokens, or personal data.
-- Do not commit personal photos or private media to Git.
-- Do not bypass platform authentication or access restrictions.
-- Do not use paid APIs or purchase services without explicit approval.
-- Respect copyright, commercial licensing, privacy, and platform policies.
-
-## Workspace Organization
-
-- `research/`: Research findings and technology evaluations.
-- `docs/`: Architecture, requirements, decisions, and roadmaps.
-- `references/`: Creative references and reusable knowledge.
-- `.agents/skills/`: Reviewed, project-specific Agent Skills.
-- `workspace/`: Local experimental inputs and private media.
-- `output/`: Generated deliverables.
-
-## Communication
-
-- Communicate with the user in Vietnamese.
-- Write technical documentation and source code in English.
-- Explain important technical decisions and trade-offs.
-- Report limitations and unresolved questions honestly.
-
-## Approval Gates
-
-Obtain user approval before:
-
-1. Installing major dependencies.
-2. Adopting external frameworks or AI providers.
-3. Using separately billed APIs.
-4. Implementing the full application.
-5. Publishing or uploading content externally.
-
-Research and proof-of-concept validation must precede full implementation.
+- Use local files and supported tools in the current agent or existing subscriptions. Verify actual access, limits and file outputs. Treat separately billed APIs, significant installations and additional providers as approval decisions.
+- Use the smallest working set of skills and local tools. Keep the prototype filesystem-based. Defer application frameworks, services, credentials, deployment and orchestration infrastructure until a measured requirement justifies them.
+- Review third-party skill instructions and code before execution. Adapt useful creative methods under their licenses. Keep research findings in `research/`, reusable playbooks and tools in the repo, private files in `workspace/` and exports in `output/`.
+- Favor natural smartphone-style scenes and an early visual hook. Preserve the exact product variant, identify uncertainty, and ground spoken, written and visible claims. Never invent reviews, personal experience or real-world results.
+- Verify license, consent and intended use of inputs and outputs. Keep real likenesses and private media local by default. Preserve required labels and watermarks. Follow authorization and access restrictions. Publication and external disclosure require approval. Review Shopee eligibility before any release.
+- Communicate with the user in Vietnamese. Write technical documentation and code in English. Ask only for missing input or decisions that block execution. Do not push or merge Git changes automatically.

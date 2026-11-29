@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "job_id": "example-item",
+  "intent": "internal_prototype",
+  "product": {
+    "name": "Example product",
+    "url": "",
+    "variant": "",
+    "sources": [],
+    "claims": []
+  },
+  "concept": {
+    "hook": "",
+    "audience": "",
+    "treatment": ""
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "seconds": 6,
+      "title": "Product introduction",
+      "line": "Bạn muốn xem mẫu này phối thế nào?",
+      "captions": ["Bạn muốn xem mẫu này phối thế nào?"],
+      "claim_ids": [],
+      "image_prompt": "",
+      "keyframe": "frames/s01.png",
+      "motion_prompt": "",
+      "clip": "shots/s01.mp4",
+      "motion_source": null,
+      "trim_in": 0
+    },
+    {
+      "id": "s02",
+      "seconds": 6,
+      "title": "Visible detail",
+      "line": "Nhìn gần chi tiết của mẫu này.",
+      "captions": ["Nhìn gần chi tiết của mẫu này."],
+      "claim_ids": [],
+      "image_prompt": "",
+      "keyframe": "frames/s02.png",
+      "motion_prompt": "",
+      "clip": "shots/s02.mp4",
+      "motion_source": null,
+      "trim_in": 0
+    },
+    {
+      "id": "s03",
+      "seconds": 6,
+      "title": "Useful close",
+      "line": "Bấm vào sản phẩm để xem đúng mẫu nhé.",
+      "captions": ["Bấm vào sản phẩm để xem đúng mẫu nhé."],
+      "claim_ids": [],
+      "image_prompt": "",
+      "keyframe": "frames/s03.png",
+      "motion_prompt": "",
+      "clip": "shots/s03.mp4",
+      "motion_source": null,
+      "trim_in": 0
+    }
+  ],
+  "audio": {"path": "narration.wav", "source": null},
+  "stages": {
+    "research": "pending",
+    "creative": "pending",
+    "keyframes": "pending",
+    "narration": "pending",
+    "motion": "pending",
+    "edit": "pending",
+    "review": "pending"
+  },
+  "issues": [],
+  "manual_actions": []
+}
