@@ -1,15 +1,6 @@
 ---
 name: video-script
-description: >-
-  Write the script for any video before anything is generated: what is said, shown and heard in every beat, sized
-  to the clock and the video model. A brief and a facts file in; one script table out (time, spoken line, on-screen
-  text, visual, sound), three hooks, and a check that measures pace, hook timing, shot length, unsourced numbers and
-  AI-sounding lines. Six structures with one example script each, plus variations for demo and launch videos,
-  product reviews, ads and UGC, social shorts and short-form drama, and a loop for testing and improving the skill.
-  Use for "write a script", "video script", "ad script", "UGC script", "TikTok, Reels or Shorts script", "YouTube
-  script", "voiceover script", "demo or launch video script", "product review script", "short drama episode",
-  "skit", "hooks", "how many words for 30 seconds", or any video that has no script yet. Not for the look
-  (find-references) or the shot prompts (varg-video-prompting).
+description: Write a timed video script with speech, on-screen text, visuals and sound. Use for affiliate clips, ads, demos, reviews, UGC, social shorts and short drama. Includes hook examples and a local timing and claim checker.
 license: MIT
 metadata:
   author: vargHQ
@@ -25,7 +16,7 @@ The local checker counts Unicode tokens and accepts `caption_s_per_word` as an o
 For Vietnamese, a space-delimited token can represent one syllable of a word. Confirm pace and legibility
 using the actual speech, cue exposure and phone-size review.
 
-> Step 3 of 10 in [How to make a video with an AI agent in ten steps](https://varg.ai/how-to/make-a-video-in-ten-steps). The full guide, with every test and source: https://varg.ai/how-to/write-a-video-script-with-an-agent (as Markdown: add `.md`).
+For studio jobs, use the production workflow's evidence, approvals and delivery rules. Use the local examples and checker to write and review the script within that workflow.
 
 Write the script before any voice, image or clip is made: every later step is cut to it. Left alone you drift to the
 most probable script, which is the one everybody else gets: a "have you ever wondered" opener, three adjectives, a
@@ -57,20 +48,17 @@ cta: one action, or none
 - **spoken:** voice-over in quotes; dialogue as `MARA: "..."`; delivery in brackets, `[whispers]`.
 - **One spoken line, one visual.** A line never runs across a cut it does not own; split it instead.
 - Write numbers, prices, dates and URLs the way they are said: "forty-five dollars", "patchwork dot dev".
-- `## Hooks`: the three best first lines out of ten, the chosen one first. `## Sources`: each fact and where it is from.
+- `## Hooks`: three alternative openings with the chosen one first. `## Sources`: each fact and where it is from.
 
 ## Steps
 
 1. **Brief and facts.** You need: the viewer, the one promise, platform + length + ratio, the facts (product facts,
    data, the real story), the one action, and the production limits (AI video or footage, voice, speakers, model).
-   Ask once, in one message, only for what would change the script; assume the rest and say what you assumed. Write
-   `facts.md`. Never invent a number, a quote, a review, a customer or an experience; write `[TK]` and ask.
-2. **A proven skeleton.** Find what already works for this viewer: top videos in the niche from the last 30 days,
-   ads that have run for months. For each, note the hook, the format, how the product appears and the ending. Copy the
-   structure, never the words. No time for that? Pick a strategy below.
-3. **Promise, ending, ten hooks.** Write `promise:` as one sentence. Write the last line. Then write ten first lines
-   of different kinds (formats in `references/social.md`). Cross out the first idea that came to you and anything
-   two drafts share; keep the three most specific ones that are still true.
+   Use available evidence and sensible defaults. Write `facts.md`. Omit unsupported claims. Ask for an essential fact only when the buyer promise depends on it and research cannot resolve it.
+2. **Choose a structure.** Use a strategy below or study relevant references when they help choose the hook,
+   rhythm, product reveal or payoff. Write original copy and shots.
+3. **Promise, ending, hooks.** Write `promise:` as one sentence and draft the last line. Explore distinct openings
+   using `references/social.md` as needed. Keep three specific openings supported by the brief and show the chosen one first.
 4. **Beat sheet.** One line per beat with its time, and BUT or THEREFORE between beats. Where people appear, answer
    for each beat: who wants what, what happens if they don't get it, why now.
 5. **Write the table** by the rules below.
@@ -143,9 +131,7 @@ Full sources for every rule: `references/sources.md`.
   social voice-over. Lip-synced close-ups: under 10 words per 5 s shot. Measure one take of the real voice and set
   `wpm:`.
 - **On screen:** at least 0.33 s per word; a 4-word caption stays 1.2 s or longer (BBC subtitle guidelines).
-- **Shots:** each generated clip must fit the model's window (Veo 3.1: 4, 6 or 8 s; Seedance 2.5: 4–30 s;
-  Kling 4: 3–30 s; check https://varg.ai/models/llms.txt), but runs of 4–11 s obey better and retake cheaper. Set
-  `max_shot:`.
+- **Shots:** set `max_shot:` from the usable duration of the selected generation route or the planned beat length for a local composition. If a route has yet to be validated, record the assumed duration and adjust the timing to the actual takes.
 - **Hook:** lands by 3 s in feeds, 5 s on YouTube and in demos.
 
 ## Strategies

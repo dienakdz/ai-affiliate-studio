@@ -1,6 +1,6 @@
 # Historical research
 
-These files record the first two investigation phases and prototype assumptions. Use them for historical evidence, alternatives and source links. The active workflow is [Product to video](../workflows/product-to-video.md).
+These files document the first two investigation phases and prototype assumptions. For current production decisions use the [workflow](../workflows/product-to-video.md) and [verified capability snapshot](../docs/PROTOTYPE_CAPABILITIES.md).
 
 - [Phase 1 findings](research/RESEARCH.md)
 - [Phase 2 independent review](research/INDEPENDENT_REVIEW.md)

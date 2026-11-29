@@ -1,26 +1,20 @@
 # AI Affiliate Video Studio
 
-A local production workspace for Codex and Antigravity. Give the agent a product URL, images, or facts to make a Vietnamese 9:16 affiliate video. Mode A creates editorial motion graphics with local assets and rendering. Mode B uses an available video model when the brief needs realistic subject or product action. Google Flow is an optional Mode B provider.
+A filesystem-based studio for making Vietnamese vertical affiliate videos with Codex or Antigravity. Start with a product link, photos, facts or creative references. The agent researches the product and buyer, chooses the treatment, makes the required assets, edits and reviews the final MP4. Production can use existing product media and AI assets.
 
-## Run a job
+## Start a job
 
-Open the repository root in either agent. [Codex discovers project skills](https://learn.chatgpt.com/docs/build-skills) and [Antigravity discovers the same project rules and skills](https://antigravity.google/docs/customization-discovery/). If discovery is unavailable, ask the agent to read [AGENTS.md](AGENTS.md) and [the master skill](.agents/skills/affiliate-video-creator/SKILL.md) from disk.
+Open this repository in either agent and give it a short request.
 
-- New video — `Tạo video affiliate tiếng Việt cho sản phẩm này: [URL]`
-- Local motion design — `Dựng video affiliate Mode A từ ảnh sản phẩm này, có zoom chi tiết và so sánh hai góc nhìn.`
-- Generative footage — `Tạo video Mode B cho sản phẩm này, có cảnh sử dụng chân thực. Chọn công cụ có sẵn theo tài khoản.`
-- Resume in either agent — `Tiếp tục job jack-lane-essence từ workspace/jack-lane-essence/state.json.`
-- Try-on — `Tạo video thử đồ ảo từ ảnh người và ảnh áo này, giữ nguyên gương mặt và họa tiết áo.`
+- `Tạo video affiliate tiếng Việt cho sản phẩm này: [URL]`
+- `Tạo video affiliate từ các ảnh này, có cảnh thấy rõ thao tác mở khóa.`
+- `Tạo video thử đồ ảo từ ảnh người và ảnh áo này, giữ đúng gương mặt và họa tiết.`
+- `Tiếp tục job jack-lane-essence.`
 
-The agent follows the [production workflow](workflows/product-to-video.md), selects the relevant skills, and saves portable job state in `workspace/<job>/state.json`. Keep the ignored `workspace/` directory on the shared disk when switching agents. Before switching machines, transfer the job and its authorized media through an approved channel. Git tracks the operating materials only.
+[AGENTS.md](AGENTS.md) routes the request to the [production skill](.agents/skills/affiliate-video-creator/SKILL.md) and [workflow](workflows/product-to-video.md). The agent chooses local motion graphics for jobs about visible details, styling or comparisons. If the brief depends on realistic action or moving fabric, it obtains footage through a video model it can actually run. The agent saves progress in `workspace/<job>/state.json`. Keep that directory and its authorized media available when switching agents.
 
-```powershell
-python tools/studio.py init my-product --production-mode agent_rendered --url 'https://example.com/product'
-python tools/studio.py status workspace/my-product/state.json
-# After preparing the layout and timed narration
-python tools/studio.py render workspace/my-product/state.json
-```
+## Delivery and current status
 
-For rendering, audio and resume fields, follow the [state and tool reference](.agents/skills/affiliate-video-creator/references/state.md). Mode B can prepare a provider-neutral handoff with `studio.py handoff`. See the [execution comparison](docs/VIDEO_EXECUTION.md) for model, rendering and hardware routes and the [capability snapshot](docs/PROTOTYPE_CAPABILITIES.md) for this workstation.
+Look in `output/<job>/` for the reviewed 9:16 MP4, Vietnamese SRT and suggested post copy. The delivery milestone includes visual and listening review of the exact export. Publication and platform eligibility are a separate milestone.
 
-A complete delivery contains a watched and approved vertical MP4, subtitle file, suggested Vietnamese caption and relevant hashtags, plus a thumbnail where useful. Output files go to `output/<job>/`. Motion or access that still needs action appears in job state and its handoff. Internal delivery and platform release have their own checks.
+The Jack Lane pilot has a locally rendered 15-second cut pending visual and audio approval. Autonomous generation of realistic footage and a fresh Antigravity run still need end-to-end proof. See the [verified results and blockers](docs/PROTOTYPE_CAPABILITIES.md), [execution options](docs/VIDEO_EXECUTION.md), and [adopted upstream skills](docs/INTEGRATION.md).

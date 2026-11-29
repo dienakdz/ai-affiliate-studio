@@ -4,12 +4,12 @@ One writer owns each job. Open the same workspace directory in Codex or Antigrav
 
 | Field | Record |
 | --- | --- |
-| `inputs`, `intent`, `mode`, `production_mode` | Original input and permissions, creative treatment (`mode`), and the production mode `agent_rendered` or `generative`. Omitted production mode preserves the existing clip workflow. Legacy `requires_ai_motion: false` remains available for live footage. Explicit `generative` requires at least one accepted AI-generated clip. |
+| `inputs`, `intent`, `mode`, `production_mode` | Original input and permissions, creative treatment (`mode`), and the production mode `agent_rendered` or `generative`. Choose explicitly for new jobs. Omitted production mode follows the legacy clip workflow. Legacy `requires_ai_motion: false` remains available for live footage. Explicit `generative` requires at least one accepted AI-generated clip. |
 | `product` | Exact variant, source IDs and observations, evidence-linked claim IDs, unknowns and visual anchors. |
 | `concept` | Buyer question, selected opening and alternatives, audience, treatment and CTA. Add the job-relative `script` and any reference notes when saved separately. |
 | `scenes` | Ordered timed storyboard and media contract. Durations use 24 fps frame boundaries and `trim_in` counts seconds. Mode A uses [local layouts](agent-render.md). Mode B defaults to `motion_input: image_to_video` and supports `text_to_video` when no start frame is needed. |
 | `audio` | Job-relative narration `path`, documented `source`, exact `cues` keyed by scene ID, `shot_seconds` and `shot_order`. Cues are ordered and relative to each scene. `sound_bed` is optional, with its job-relative `path`, `source`, and `gain_db` (default −20). The bed is a finished timeline of cleared music, room tone or effects starting at zero. |
-| `stages`, `issues`, `blockers`, `manual_actions`, `next_action` | Stage status and quality observations, active blocker and any pending human task. Use one specific next action. Mark accepted stages `complete` and leave unfinished work `pending`, `blocked` or `manual_handoff`. |
+| `stages`, `issues`, `blockers`, `manual_actions`, `next_action` | Stage status, observed defects, tested routes and active dependencies. `next_action` defaults to work the agent can own. Use `blocked` for a missing dependency and `manual_handoff` only for a known user action. Recheck historical blockers and retire superseded manual steps on resume. |
 | `exports`, `delivery` | Repo-relative MP4/SRT paths, current file hash and `motion_kinds`, plus dated review, delivery text and thumbnail paths. Set delivery status according to actual review and files. |
 
 Scene example (replace the illustrative fields with actual job values).
@@ -48,17 +48,17 @@ For new scenes record `keyframe_review.status: accepted` after comparing the sti
 
 ## Commands
 
-Run with Python 3.11+ from the repository root. `status` and `handoff` work with the standard library. Install optional dependencies only when authorized and unavailable. Use stdout or incorporate the handoff command output into a job-local file. The command only lists missing files. Clips already received go to scene review.
+Run with Python 3.11+ from the repository root. `status` uses the standard library. Run `handoff` only for a remaining human generation step. Its output lists missing files. Clips already received go to scene review.
 
 ```powershell
-python tools/studio.py init my-product --url 'https://example.com/product'
+python tools/studio.py init my-product --production-mode agent_rendered --url 'https://example.com/product'
 python tools/studio.py status workspace/my-product/state.json
-python tools/studio.py handoff workspace/my-product/state.json
-(Get-FileHash -Algorithm SHA256 -LiteralPath 'workspace/my-product/shots/s01.mp4').Hash.ToLowerInvariant()
 python tools/studio.py render workspace/my-product/state.json
 ```
 
 Use `--animatic` with a still storyboard for a separate labeled preview. Mode A writes `agent-rendered.mp4`. The motion-clip path writes `affiliate-video.mp4`. Default video is 720×1280, 24 fps, H.264/AAC with embedded caption graphics and an SRT sidecar. Frame composition uses existing Pillow, NumPy and OpenCV. Use FFmpeg and ffprobe on PATH or pass `--ffmpeg` and `--ffprobe` or set `AFFILIATE_FFMPEG` and `AFFILIATE_FFPROBE`. Use `--font` if needed for Vietnamese. The command decodes the file before saving it and leaves the visual and audio review pending. Follow the [edit skill](../../affiliate-edit-review/SKILL.md) for final acceptance.
+
+For a generated-footage job pass `--production-mode generative` to `init`. Hash reviewed clips before rendering, for example `(Get-FileHash -Algorithm SHA256 -LiteralPath 'workspace/my-product/shots/s01.mp4').Hash.ToLowerInvariant()`. If rendering reports missing provenance, check the input files and reviews and return to [media execution](media-execution.md) for unresolved shots.
 
 For a requested comparison, use a sibling manifest in the same job folder to share authorized assets without modifying the base cut and its progress. The Jack Lane test uses `state-mode-a.json`.
 

@@ -27,6 +27,6 @@ Use a record like `s02 / 02.4 s / top blue row doubles at the placket / reject /
 
 Watch at normal speed once with sound and once muted. Spot check the opening, middle, close and every cut. Verify the title or thumbnail premise is fulfilled, the product remains consistent with references, and CTA, narration, captions, clip motion and disclosure all appear at the intended times. Use phone-size viewing as a check for diacritics and covering controls or product detail. Listen on speakers for pronunciation, level, gaps and unintended generated speech. Compare against the claim IDs and record the verdict for the SHA-256 of the current MP4. Recheck after fixes.
 
-Save a suggested caption and a few relevant hashtags. Choose a sharp existing frame for a thumbnail when useful. Record whether the video and audio review actually happened.
+Save suggested Vietnamese post copy and relevant hashtags under `output/<job>/`. Choose a sharp existing frame for a thumbnail when useful. If visual or listening review cannot run, record the checks performed and keep approval pending. Mark delivery complete when the current export passes both reviews and the delivery files exist.
 
 See the [upstream sources and changes](../../../docs/INTEGRATION.md).
